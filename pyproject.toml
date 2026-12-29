@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fasta-qc-lite"
+version = "0.1.0"
+description = "Stream FASTA/FASTQ (.gz) files offline and report sequence count, length distribution (min/median/p90/max/N50), GC content, ambiguous bases, exact duplicates and Phred+33 quality. Zero-dependency Python CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Kim Taeyun" }]
+keywords = [
+    "fasta",
+    "fastq",
+    "bioinformatics",
+    "qc",
+    "n50",
+    "gc-content",
+    "phred",
+    "nanopore",
+    "genomics",
+    "cli",
+    "zero-dependency",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+fasta-qc-lite = "fasta_qc_lite.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/partrita/fasta-qc-lite"
+Repository = "https://github.com/partrita/fasta-qc-lite"
+Issues = "https://github.com/partrita/fasta-qc-lite/issues"
+Changelog = "https://github.com/partrita/fasta-qc-lite/releases"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fasta_qc_lite"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 114
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

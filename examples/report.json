@@ -1,0 +1,122 @@
+{
+  "tool": "fasta-qc-lite",
+  "version": "0.1.0",
+  "options": {
+    "min_len": 100,
+    "max_n_pct": 2.0
+  },
+  "summary": {
+    "files": 2,
+    "sequences": 14,
+    "total_bp": 5300,
+    "min_len": 60,
+    "median_len": 130.0,
+    "p90_len": 1200,
+    "max_len": 1500,
+    "mean_len": 378.6,
+    "n50": 1200,
+    "gc_pct": 48.0,
+    "canonical_bases": 5174,
+    "ambiguous_bases": 126,
+    "ambiguous_pct": 2.4,
+    "n_count": 126,
+    "x_count": 0,
+    "unique_sequences": 13,
+    "duplicate_sequences": 1,
+    "fastq_reads": 9,
+    "quality_bases": 1040,
+    "mean_quality": 31.4,
+    "low_quality_reads": 2,
+    "low_quality_pct": 22.2,
+    "warnings": 3
+  },
+  "files": [
+    {
+      "path": "examples/reads.fastq",
+      "format": "fastq",
+      "compressed": false,
+      "molecule": "dna",
+      "sequences": 9,
+      "total_bp": 1040,
+      "min_len": 60,
+      "median_len": 120.0,
+      "p90_len": 150,
+      "max_len": 150,
+      "mean_len": 115.6,
+      "n50": 120,
+      "gc_pct": 49.8,
+      "gc_bases": 515,
+      "canonical_bases": 1034,
+      "ambiguous_bases": 6,
+      "ambiguous_pct": 0.6,
+      "n_count": 6,
+      "x_count": 0,
+      "unique_sequences": 8,
+      "duplicate_sequences": 1,
+      "quality": {
+        "bases": 1040,
+        "mean_phred": 31.4,
+        "low_quality_reads": 2,
+        "low_quality_pct": 22.2
+      },
+      "warnings": [
+        {
+          "code": "min_len",
+          "message": "2 sequence(s) shorter than --min-len 100 (min 60 bp)"
+        }
+      ]
+    },
+    {
+      "path": "examples/contigs.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "molecule": "dna",
+      "sequences": 5,
+      "total_bp": 4260,
+      "min_len": 60,
+      "median_len": 900.0,
+      "p90_len": 1500,
+      "max_len": 1500,
+      "mean_len": 852.0,
+      "n50": 1200,
+      "gc_pct": 47.5,
+      "gc_bases": 1967,
+      "canonical_bases": 4140,
+      "ambiguous_bases": 120,
+      "ambiguous_pct": 2.8,
+      "n_count": 120,
+      "x_count": 0,
+      "unique_sequences": 5,
+      "duplicate_sequences": 0,
+      "quality": null,
+      "warnings": [
+        {
+          "code": "min_len",
+          "message": "1 sequence(s) shorter than --min-len 100 (min 60 bp)"
+        },
+        {
+          "code": "max_n_pct",
+          "message": "ambiguous bases 2.8% exceed --max-n-pct 2%"
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "file": "examples/reads.fastq",
+      "code": "min_len",
+      "message": "2 sequence(s) shorter than --min-len 100 (min 60 bp)"
+    },
+    {
+      "file": "examples/contigs.fasta",
+      "code": "min_len",
+      "message": "1 sequence(s) shorter than --min-len 100 (min 60 bp)"
+    },
+    {
+      "file": "examples/contigs.fasta",
+      "code": "max_n_pct",
+      "message": "ambiguous bases 2.8% exceed --max-n-pct 2%"
+    }
+  ],
+  "exit_code": 0
+}
