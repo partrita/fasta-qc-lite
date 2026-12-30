@@ -1,4 +1,4 @@
-fasta-qc-lite 0.1.0 — FASTA/FASTQ quality report
+fasta-qc-lite 0.2.0 — FASTA/FASTQ quality report
 
 Files analyzed : 2
 Sequences      : 14

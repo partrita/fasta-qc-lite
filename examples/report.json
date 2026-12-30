@@ -1,6 +1,6 @@
 {
   "tool": "fasta-qc-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "options": {
     "min_len": 100,
     "max_n_pct": 2.0

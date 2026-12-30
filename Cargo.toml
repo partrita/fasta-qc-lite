@@ -1,0 +1,42 @@
+[package]
+name = "fasta-qc-lite"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Stream FASTA/FASTQ (.gz) files offline and report sequence count, length distribution (min/median/p90/max/N50), GC content, ambiguous bases, exact duplicates and Phred+33 quality. Pure Rust, single static binary."
+readme = "README.md"
+license = "MIT"
+authors = ["Taeyoon Kim <partrita@users.noreply.github.com>"]
+repository = "https://github.com/partrita/fasta-qc-lite"
+keywords = [
+    "fasta",
+    "fastq",
+    "bioinformatics",
+    "qc",
+    "n50",
+    "gc-content",
+    "phred",
+    "nanopore",
+    "genomics",
+    "cli",
+]
+categories = ["command-line-utilities", "science"]
+
+[lib]
+name = "fasta_qc_lite"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fasta-qc-lite"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust gzip backend (zlib-rs): no C compiler / libz needed, links statically with musl.
+flate2 = { version = "=1.1.11", default-features = false, features = ["zlib-rs"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -13,11 +13,16 @@ PY="${PYTHON:-python3}"
 
 if [ -n "${FASTA_QC_LITE_BIN:-}" ]; then
   BIN="$FASTA_QC_LITE_BIN"
-elif command -v fasta-qc-lite >/dev/null 2>&1; then
-  BIN="fasta-qc-lite"
+elif [ -x "$ROOT/target/release/fasta-qc-lite" ]; then
+  BIN="$ROOT/target/release/fasta-qc-lite"
+elif [ -x "$ROOT/target/x86_64-unknown-linux-musl/release/fasta-qc-lite" ]; then
+  BIN="$ROOT/target/x86_64-unknown-linux-musl/release/fasta-qc-lite"
+elif command -v cargo >/dev/null 2>&1; then
+  cargo build --release --quiet --manifest-path "$ROOT/Cargo.toml"
+  BIN="$ROOT/target/release/fasta-qc-lite"
 else
-  BIN="$PY -m fasta_qc_lite"
-  export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+  echo "::error::no fasta-qc-lite binary found — set FASTA_QC_LITE_BIN or run 'cargo build --release'" >&2
+  exit 1
 fi
 
 run() { $BIN "$@"; }

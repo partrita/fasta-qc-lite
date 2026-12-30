@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/partrita/fasta-qc-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/partrita/fasta-qc-lite/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/partrita/fasta-qc-lite?color=blue)](https://github.com/partrita/fasta-qc-lite/releases)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![dependencies: none](https://img.shields.io/badge/dependencies-none*-brightgreen.svg)](pyproject.toml)
+[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![pure Rust](https://img.shields.io/badge/pure%20Rust-1%20crate-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 **You have a FASTQ in one hand and a contig FASTA in the other, and no Biopython on the cluster login node.**
 
-`fasta-qc-lite` streams FASTA and FASTQ files (plain or `.gz`) **offline** with **zero runtime
-dependencies** and reports, in one table per file:
+`fasta-qc-lite` **v0.2.0 — a pure Rust rewrite (single static binary)** — streams FASTA and FASTQ
+files (plain or `.gz`) **offline** and reports, in one table per file:
 
 - sequence count, total bp and **length distribution** — min, median, p90, max, mean and **N50**,
 - **GC content** and **ambiguous base (`N`/`X` and other non-canonical letters) counts and percent**,
@@ -22,22 +22,34 @@ dependencies** and reports, in one table per file:
 Output is plain **text**, **Markdown**, or **JSON**. Exit code `1` with `--fail-on-warn` turns any
 warning into a CI failure.
 
-<sub>`*` no runtime dependencies on Python 3.10+ — standard library only (`gzip`, `hashlib`, `re`), files are streamed line by line, nothing is uploaded anywhere.</sub>
+<sub>v0.2.0 is a pure Rust rewrite of the v0.1.0 Python CLI (the Python baseline is preserved at git tag `v0.1.0`).
+The only dependency is `flate2` with the pure-Rust `zlib-rs` gzip backend — no C compiler, no Python runtime, no libc
+(the release asset is a ~0.65 MB statically linked x86_64 Linux musl binary). Files are streamed line by line; nothing
+is uploaded anywhere.</sub>
 
 ## Install
 
-No install needed — run straight from git with [`uvx`](https://docs.astral.sh/uv/):
+**Prebuilt static binary (Linux x86_64, musl — no libc, no Python):** download the
+`fasta-qc-lite-x86_64-unknown-linux-musl` asset from the
+[v0.2.0 release](https://github.com/partrita/fasta-qc-lite/releases/tag/v0.2.0), `chmod +x` it and run it:
 
 ```bash
-uvx --from git+https://github.com/partrita/fasta-qc-lite fasta-qc-lite stats reads.fastq.gz
+curl -LO https://github.com/partrita/fasta-qc-lite/releases/download/v0.2.0/fasta-qc-lite-x86_64-unknown-linux-musl
+chmod +x fasta-qc-lite-x86_64-unknown-linux-musl
+mv fasta-qc-lite-x86_64-unknown-linux-musl ~/.local/bin/fasta-qc-lite
+fasta-qc-lite stats reads.fastq.gz
 ```
 
-Or install it:
+**Build from source** (Rust 1.80+):
 
 ```bash
-pip install git+https://github.com/partrita/fasta-qc-lite
-# PyPI release is planned — until then install from git (or clone + pip install -e .)
+cargo build --release                 # native binary at target/release/fasta-qc-lite
+cargo install --path .                # or install into ~/.cargo/bin
+cargo build --release --target x86_64-unknown-linux-musl   # static binary (rustup target add x86_64-unknown-linux-musl)
 ```
+
+The v0.1.0 Python implementation is still available in git history: `git checkout v0.1.0` (or
+`pip install git+https://github.com/partrita/fasta-qc-lite@v0.1.0`).
 
 ## Quick start
 
@@ -63,7 +75,7 @@ fasta-qc-lite stats reads.fastq contigs.fasta --format markdown --output qc.md
 - gzip is detected from the **magic bytes** (`1f 8b`), not the file extension — `data.gz`, `data.fasta.gz`
   and a gzipped file named `data.dat` all work.
 - `--min-len` and `--max-n-pct` are disabled unless given; `--min-len 0` / `--max-n-pct 0` are valid.
-- Works on Python 3.10–3.13.
+- Single static binary: no Python, no libc, no runtime dependencies.
 
 ### Exit codes
 
@@ -122,7 +134,9 @@ fasta-qc-lite stats reads.fastq contigs.fasta --format markdown --output qc.md
 ```yaml
 - name: QC gate for contigs
   run: |
-    uvx --from git+https://github.com/partrita/fasta-qc-lite fasta-qc-lite stats contigs.fasta.gz \
+    curl -LO https://github.com/partrita/fasta-qc-lite/releases/download/v0.2.0/fasta-qc-lite-x86_64-unknown-linux-musl
+    chmod +x fasta-qc-lite-x86_64-unknown-linux-musl
+    ./fasta-qc-lite-x86_64-unknown-linux-musl stats contigs.fasta.gz \
       --min-len 100 --max-n-pct 2 --format markdown --output qc.md --fail-on-warn
     cat qc.md >> "$GITHUB_STEP_SUMMARY"
 ```
@@ -162,7 +176,7 @@ bash examples/run_demo.sh
 `fasta-qc-lite stats examples/reads.fastq examples/contigs.fasta --min-len 100 --max-n-pct 2 --format text --output examples/report.txt` (`examples/report.txt`):
 
 ```text
-fasta-qc-lite 0.1.0 — FASTA/FASTQ quality report
+fasta-qc-lite 0.2.0 — FASTA/FASTQ quality report
 
 Files analyzed : 2
 Sequences      : 14
@@ -239,7 +253,7 @@ Thresholds: --min-len 100 · --max-n-pct 2%
 - `examples/contigs.fasta` · **max_n_pct** · ambiguous bases 2.8% exceed --max-n-pct 2%
 
 ---
-<sub>fasta-qc-lite 0.1.0</sub>
+<sub>fasta-qc-lite 0.2.0</sub>
 ```
 
 `... --format json --output examples/report.json` (`examples/report.json`) — excerpt (summary + first file):
@@ -247,7 +261,7 @@ Thresholds: --min-len 100 · --max-n-pct 2%
 ```json
 {
   "tool": "fasta-qc-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "options": {
     "min_len": 100,
     "max_n_pct": 2.0
@@ -347,12 +361,34 @@ The demo also checks: `stats contigs.fasta --min-len 100 --max-n-pct 2 --fail-on
 `--fail-on-warn`, missing files / non-sequence text / bad options exit `2`, and gzipping
 `contigs.fasta` produces identical JSON stats (only `path`/`compressed` differ).
 
+## Benchmarks — Python v0.1.0 vs Rust v0.2.0
+
+Real measured numbers on synthetic data (warm median of 3 runs, Linux x86_64, single CPU in the sandbox;
+each run includes process start-up). Every Rust run was checked to produce **byte-identical output** to the
+Python v0.1.0 baseline (after normalising only the version string):
+
+| Workload | Dataset | Python v0.1.0 | Rust v0.2.0 | Speed-up |
+|---|---|---:|---:|---:|
+| `stats reads.fastq` (text) | 100,000 FASTQ reads · 29.8 MB | 1.638 s | 0.161 s | **10.2×** |
+| `stats reads.fastq --format json` | 100,000 FASTQ reads · 29.8 MB | 1.697 s | 0.163 s | **10.4×** |
+| `stats contigs.fasta --format json` | 20,000 contigs · 20.8 MB | 1.061 s | 0.127 s | **8.3×** |
+| `stats reads.fastq.gz --format json` (incl. gunzip) | 100,000 FASTQ reads, gzip · 13.3 MB | 1.750 s | 0.209 s | **8.4×** |
+
+Datasets were generated deterministically (Python `random.Random(20261230)`): 100,000 FASTQ reads of
+~150 bp (15 % duplicate sequences, 0.2 % `N`, 8 % low-quality reads, mixed lowercase, Phred+33) and
+20,000 multi-line wrapped contigs (avg ~800 bp, 5 % with a 50-`N` run). The release binary is 652 KB
+(static musl, stripped) versus a Python 3.12 interpreter plus its standard library.
+
 ## Design notes & limitations
 
 - **Streaming, but digests are kept**: only the length histogram, 26 letter counters, quality sums and
   one 32-byte SHA-256 digest per unique sequence stay in memory — the sequences themselves are never
-  held (multi-line FASTA records are hashed line by line). For millions of reads the digest set is the
-  main memory cost (~100 MB per 2–3 million unique reads).
+  held (multi-line FASTA records are hashed line by line with a small built-in pure-Rust SHA-256).
+  For millions of reads the digest set is the main memory cost (~100 MB per 2–3 million unique reads).
+- **Rust port (v0.2.0)**: CLI flags, text/Markdown/JSON formatting and exit codes are kept 1:1 with
+  the Python v0.1.0 CLI (verified by an 83-case parity harness comparing stdout, exit codes and output
+  files). `--help` text was rewritten for the Rust binary; error messages for bad numeric options may
+  be worded slightly differently from argparse.
 - **Heuristics**: the molecule-type cut-off (5 % non-`ACGTUNX` letters → protein) and the
   "non-canonical letter = ambiguous" rule are simple heuristics meant for quick sanity checks, not
   validation. A DNA sequence with >5 % IUPAC ambiguity codes would be misread as protein.
@@ -367,11 +403,12 @@ The demo also checks: `stats contigs.fasta --min-len 100 --max-n-pct 2 --fail-on
 ## Development
 
 ```bash
-uv venv && uv pip install -e ".[dev]"
-pytest            # 127 tests
-ruff check .
-bash examples/run_demo.sh   # regenerate examples/ (then `git diff --exit-code -- examples/`)
-uv build          # wheel + sdist
+cargo test                                    # 132 tests (unit + integration + demo reproducibility)
+cargo clippy --all-targets -- -D warnings
+cargo fmt --all -- --check
+cargo build --release --target x86_64-unknown-linux-musl
+FASTA_QC_LITE_BIN=target/x86_64-unknown-linux-musl/release/fasta-qc-lite bash examples/run_demo.sh
+# regenerate examples/ (then `git diff --exit-code -- examples/`)
 ```
 
 ## License

@@ -38,4 +38,4 @@ Thresholds: --min-len 100 · --max-n-pct 2%
 - `examples/contigs.fasta` · **max_n_pct** · ambiguous bases 2.8% exceed --max-n-pct 2%
 
 ---
-<sub>fasta-qc-lite 0.1.0</sub>
+<sub>fasta-qc-lite 0.2.0</sub>
