@@ -9,7 +9,7 @@ description = "Stream FASTA/FASTQ (.gz) files offline and report sequence count,
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Kim Taeyun" }]
+authors = [{ name = "Taeyoon Kim" }]
 keywords = [
     "fasta",
     "fastq",
